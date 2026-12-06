@@ -3,7 +3,10 @@
 import json
 from pathlib import Path
 
-import tomllib
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:
+    import tomli as tomllib  # type: ignore
 
 
 def read_pyproject(project_path: Path) -> dict:
