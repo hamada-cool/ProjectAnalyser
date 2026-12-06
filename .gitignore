@@ -1,0 +1,48 @@
+Python virtual environments
+
+.venv/
+venv/
+env/
+
+Python cache files
+
+pycache/
+*.py[cod]
+*$py.class
+
+Testing and coverage
+
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+
+Build and distribution
+
+dist/
+build/
+*.egg-info/
+
+Environment variables and secrets
+
+.env
+.env.*
+!.env.example
+
+Logs and temporary files
+
+*.log
+*.tmp
+
+IDE and editor files
+
+.idea/
+.vscode/
+
+Operating system files
+
+.DS_Store
+Thumbs.db
+desktop.ini
