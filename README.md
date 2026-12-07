@@ -1,209 +1,504 @@
-ProjectAnalyser
+# ProjectAnalyser
 
-ProjectAnalyser is a local-first static code analysis and security CLI tool. It analyzes source code without executing it, applies syntax, code quality, and selected security checks, and generates Terminal, JSON, or standalone HTML reports.
+\<p align="center">   \<img src="docs/images/projectanalyser-banner.png" alt="ProjectAnalyser Banner" width="100%"> \</p>
 
-It supports 14 programming languages through Python's built-in AST and Tree-sitter grammars.
+\<p align="center">   \<strong>A Lightweight, Privacy-Focused, Multi-Language Static Code Analysis & Security Scanning Tool.\</strong> \</p>
 
-Project Links
+\<p align="center">   Analyze source code, identify potential security risks, detect code quality issues, and generate detailed reports — without executing your code. \</p>
 
-- Homepage: "ProjectAnalyser" (https://github.com/hamada-cool/ProjectAnalyser)
-- Repository: "GitHub Repository" (https://github.com/hamada-cool/ProjectAnalyser)
-- Issues & Bug Reports: "Report an Issue" (https://github.com/hamada-cool/ProjectAnalyser/issues)
+\<p align="center">   \<img src="[https://img.shields.io/badge/Python-3.10%2B-blue?logo=python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)" alt="Python 3.10+">   \<img src="[https://img.shields.io/badge/Languages-14-green](https://img.shields.io/badge/Languages-14-green)" alt="14 Languages">   \<img src="[https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)" alt="Platforms">   \<img src="[https://img.shields.io/badge/Analysis-Static%20Analysis-purple](https://img.shields.io/badge/Analysis-Static%20Analysis-purple)" alt="Static Analysis">   \<img src="[https://img.shields.io/badge/Privacy-Local--First-success](https://img.shields.io/badge/Privacy-Local--First-success)" alt="Local First">   \<img src="[https://img.shields.io/badge/License-Apache%202.0-blue](https://img.shields.io/badge/License-Apache%202.0-blue)" alt="Apache 2.0"> \</p>
 
-Key Features
+---
 
-- Multi-language analysis: Supports 14 programming languages.
-- Syntax analysis: Detects parser-level syntax errors.
-- Code quality checks: Identifies selected structural issues, long lines, and TODO/FIXME comments.
-- Security analysis: Detects selected potentially dangerous code patterns and security sinks.
-- Secret scanning: Detects common credential and token formats without exposing secret values in findings.
-- Limited taint analysis: Tracks selected input-to-sink flows in Python, JavaScript, and TypeScript.
-- Dependency analysis: Checks supported local dependency manifests and optionally queries OSV.dev.
-- Infrastructure checks: Analyzes selected Docker, Compose, Kubernetes, GitHub Actions, environment, and TLS configurations.
-- Configurable rules: Supports rule filters, JSON configuration, language selection, and exclusion patterns.
-- Multiple report formats: Terminal, JSON, and standalone HTML.
-- Local-first operation: No source-code uploads or network requests during ordinary scans.
+## Table of Contents
 
-Supported Languages
+- [Overview](#overview)
+- [Project Links](#project-links)
+- [Key Features](#key-features)
+- [Supported Languages](#supported-languages)
+- [Screenshots](#screenshots)
+- [Analysis Architecture](#analysis-architecture)
+- [Security Analysis](#security-analysis)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Usage](#usage)
+- [Configuration](#configuration)
+- [Dependency Vulnerability Lookup](#dependency-vulnerability-lookup)
+- [Reports](#reports)
+- [Exclusions](#exclusions)
+- [Security and Privacy](#security-and-privacy)
+- [File Size Limits](#file-size-limits)
+- [Development and Testing](#development-and-testing)
+- [Known Limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Author and Maintainer](#author-and-maintainer)
+- [License](#license)
 
-Language| Parser / AST Engine| Analysis Coverage
-Python| Standard-library AST| Syntax, selected quality and security checks, bounded same-file taint analysis
-JavaScript| Tree-sitter| Syntax, selected structural and security checks, limited taint analysis
-TypeScript| Tree-sitter| Syntax, selected structural and security checks, limited taint analysis
-Java| Tree-sitter| Syntax and selected function, class, call, and security checks
-PHP| Tree-sitter| Syntax and selected function, class, call, and security checks
-Go| Tree-sitter| Syntax and selected function, type, call, and security checks
-C| Tree-sitter| Syntax and selected function, struct, call, and security checks
-C++| Tree-sitter| Syntax and selected function, class, call, and security checks
-C#| Tree-sitter| Syntax and selected function, class, call, and security checks
-Rust| Tree-sitter| Syntax and selected function, type, call, and security checks
-Ruby| Tree-sitter| Syntax and selected function, class, call, and security checks
-Kotlin| Tree-sitter| Syntax and selected function, class, call, and security checks
-Swift| Tree-sitter| Syntax and selected function, class, and call checks
-Dart| Tree-sitter| Syntax and selected function, class, and call checks
+---
 
-Analysis Architecture
+## Overview
 
-Python files are parsed using the standard-library AST. The other 13 languages use their corresponding Tree-sitter grammars.
+**ProjectAnalyser** is a local-first static code analysis and security CLI tool designed to inspect source code, identify potential security vulnerabilities, detect structural and code quality issues, and generate comprehensive analysis reports.
 
-A shared Parse Service caches each file's source and parse result during a scan. Compatible analyzers reuse these results, and the orchestrator releases them after analysis to limit parser memory usage.
+It analyzes source code without executing it and supports **14 programming languages** through Python's built-in AST and Tree-sitter grammars.
 
-The Tree-sitter adapters expose normalized function, class, and call information. Some language-specific structures, such as Go, C, and Rust type records, do not infer methods represented separately by their grammars.
+ProjectAnalyser combines syntax analysis, code quality checks, security pattern detection, secret scanning, limited taint analysis, dependency vulnerability checks, and infrastructure configuration analysis in a single command-line application.
 
-The generic quality analyzer applies language-neutral long-line and TODO/FIXME-in-comment checks across all 14 configured languages.
+The tool is designed for developers who want an accessible way to analyze their projects while keeping their source code local.
 
-Security Analysis
+### Why ProjectAnalyser?
 
-Security checks include selected AST-visible call-name indicators, interpolated-string patterns, and bounded taint analysis.
+- Analyze multiple programming languages using one CLI tool.
+- Detect syntax errors and selected structural issues.
+- Identify potentially dangerous code patterns.
+- Scan for accidentally exposed credentials and tokens.
+- Track selected input-to-sink flows in supported languages.
+- Inspect dependency manifests for known vulnerabilities.
+- Analyze selected infrastructure and configuration files.
+- Generate Terminal, JSON, and standalone HTML reports.
+- Keep source code and analysis processing local during ordinary scans.
 
-The taint engine follows selected request-input sources to SQL, HTML, network, file, and shell sinks in Python, JavaScript, and TypeScript. It can follow direct calls to unique top-level helpers within the same file.
+## Project Links
 
-This is limited analysis, not comprehensive data-flow tracking. It does not fully model return-value flows, indirect or aliased calls, cross-file flows, types, or sanitizers.
+| Resource               | Link                                                                     |
+| ---------------------- | ------------------------------------------------------------------------ |
+| Homepage / Repository  | [ProjectAnalyser](https://github.com/hamada-cool/ProjectAnalyser)        |
+| GitHub Repository      | [View Source Code](https://github.com/hamada-cool/ProjectAnalyser)       |
+| Issues and Bug Reports | [Report an Issue](https://github.com/hamada-cool/ProjectAnalyser/issues) |
+| Maintainer Profile     | [@hamada-cool](https://github.com/hamada-cool)                           |
 
-Other languages do not currently have equivalent taint coverage.
+---
 
-Requirements
+## Key Features
+
+### 1. Multi-Language Analysis
+
+Supports 14 programming languages through Python's standard-library AST and Tree-sitter grammars.
+
+### 2. Syntax Analysis
+
+Detects parser-level syntax errors in supported source files.
+
+### 3. Code Quality Analysis
+
+Identifies selected structural issues, long lines, and TODO/FIXME comments.
+
+### 4. Security Analysis
+
+Detects selected potentially dangerous code patterns, security-related function calls, and interpolated-string patterns.
+
+### 5. Secret Scanning
+
+Identifies common credential and token formats while ensuring detected secret values are not exposed in finding evidence.
+
+### 6. Limited Taint Analysis
+
+Tracks selected input-to-sink flows in Python, JavaScript, and TypeScript.
+
+The analysis supports selected direct calls to unique top-level helpers within the same file.
+
+### 7. Dependency Vulnerability Analysis
+
+Checks supported local dependency manifests and optionally queries OSV.dev for known vulnerability information.
+
+### 8. Infrastructure Security Checks
+
+Analyzes selected configurations involving:
+
+- Docker
+- Docker Compose
+- Kubernetes
+- GitHub Actions
+- Environment configuration
+- TLS configuration
+
+### 9. Configurable Rules
+
+Supports:
+
+- Rule enablement and disablement.
+- Rule severity customization.
+- Language-specific settings.
+- JSON configuration.
+- File and directory exclusions.
+
+### 10. Multiple Reporting Formats
+
+Generates three types of reports:
+
+- Terminal output.
+- Structured JSON.
+- Standalone HTML.
+
+### 11. Local-First Privacy
+
+Ordinary scans run locally without uploading source code or making network requests.
+
+---
+
+## Supported Languages
+
+ProjectAnalyser supports 14 programming languages.
+
+| Language   | Parser / AST Engine  | Analysis Coverage                                                              |
+| ---------- | -------------------- | ------------------------------------------------------------------------------ |
+| Python     | Standard-library AST | Syntax, selected quality and security checks, bounded same-file taint analysis |
+| JavaScript | Tree-sitter          | Syntax, selected structural and security checks, limited taint analysis        |
+| TypeScript | Tree-sitter          | Syntax, selected structural and security checks, limited taint analysis        |
+| Java       | Tree-sitter          | Syntax, selected function, class, call, and security checks                    |
+| PHP        | Tree-sitter          | Syntax, selected function, class, call, and security checks                    |
+| Go         | Tree-sitter          | Syntax, selected function, type, call, and security checks                     |
+| C          | Tree-sitter          | Syntax, selected function, struct, call, and security checks                   |
+| C++        | Tree-sitter          | Syntax, selected function, class, call, and security checks                    |
+| C#         | Tree-sitter          | Syntax, selected function, class, call, and security checks                    |
+| Rust       | Tree-sitter          | Syntax, selected function, type, call, and security checks                     |
+| Ruby       | Tree-sitter          | Syntax, selected function, class, call, and security checks                    |
+| Kotlin     | Tree-sitter          | Syntax, selected function, class, call, and security checks                    |
+| Swift      | Tree-sitter          | Syntax, selected function, class, and call checks                              |
+| Dart       | Tree-sitter          | Syntax, selected function, class, and call checks                              |
+
+**Important:** Analysis coverage differs between languages. Python, JavaScript, and TypeScript currently have limited same-file taint analysis. Other languages do not have equivalent taint coverage.
+
+---
+
+## Screenshots
+
+Screenshots of actual ProjectAnalyser output can be added here.
+
+### Terminal Analysis
+
+\<p align="center">   \<img src="docs/images/terminal-report.png" alt="ProjectAnalyser Terminal Report" width="90%"> \</p>
+
+### JSON Report
+
+\<p align="center">   \<img src="docs/images/json-report.png" alt="ProjectAnalyser JSON Report" width="90%"> \</p>
+
+### HTML Report
+
+\<p align="center">   \<img src="docs/images/html-report.png" alt="ProjectAnalyser HTML Report" width="90%"> \</p>
+
+*Replace these image paths with screenshots captured from the actual application.*
+
+---
+
+## Analysis Architecture
+
+ProjectAnalyser uses a shared parsing architecture to avoid unnecessary repeated parsing during analysis.
+
+### Parsing Engines
+
+- Python files are parsed using the standard-library AST.
+- The other 13 languages use their corresponding Tree-sitter grammars.
+
+### Shared Parse Service
+
+A shared Parse Service caches each file's source and parse result during a scan.
+
+Compatible analyzers reuse these results, and the orchestrator releases them after analysis to limit parser memory usage.
+
+### Tree-sitter Adapters
+
+Tree-sitter adapters expose normalized information about:
+
+- Functions.
+- Classes.
+- Calls.
+- Selected language-specific structures.
+
+Some language-specific structures, such as Go, C, and Rust type records, do not infer methods represented separately by their grammars.
+
+### Generic Quality Analysis
+
+The generic quality analyzer applies language-neutral checks across all 14 configured languages, including:
+
+- Long-line detection.
+- TODO comment detection.
+- FIXME comment detection.
+
+---
+
+## Security Analysis
+
+ProjectAnalyser combines selected static security checks with limited taint analysis.
+
+### Security Checks
+
+Current security checks include:
+
+- AST-visible call-name indicators.
+- Interpolated-string patterns.
+- Selected potentially dangerous function calls.
+- Secret and credential pattern detection.
+- Selected input-to-sink flows.
+
+### Taint Analysis
+
+The taint engine tracks selected request-input sources to security-sensitive sinks.
+
+Supported languages:
+
+- Python.
+- JavaScript.
+- TypeScript.
+
+Selected sink categories include:
+
+- SQL operations.
+- HTML output.
+- Network operations.
+- File operations.
+- Shell operations.
+
+The engine can follow direct calls to unique top-level helper functions within the same file.
+
+### Taint Analysis Limitations
+
+This is bounded analysis, not comprehensive data-flow tracking.
+
+It does not fully model:
+
+- Return-value flows.
+- Indirect function calls.
+- Aliased calls.
+- Cross-file data flows.
+- Type information.
+- Sanitizers.
+- Framework-specific sources.
+
+Other supported languages do not currently have equivalent taint analysis coverage.
+
+---
+
+## Requirements
+
+Before installing ProjectAnalyser, ensure that your system has:
 
 - Python 3.10 or newer.
 - Windows or Linux.
 - Internet access only when explicitly enabling OSV.dev lookups.
 
-The "tree-sitter-language-pack" dependency provides the configured language grammars. No external language runtime or project-specific dependency installation is required to scan supported source files.
+### Dependencies
 
-Installation
+The `tree-sitter-language-pack` dependency provides the configured language grammars.
 
-Windows
+No external language runtime or project-specific dependency installation is required to scan supported source files.
 
-1. Clone the repository
+---
 
+## Installation
+
+### Windows
+
+**1. Clone the repository**
+
+```bash
 git clone https://github.com/hamada-cool/ProjectAnalyser.git
 cd ProjectAnalyser
+```
 
-2. Create a virtual environment
+**2. Create a virtual environment**
 
+```bash
 python -m venv .venv
+```
 
-3. Activate the environment
+**3. Activate the environment**
 
+PowerShell:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
 
-4. Install ProjectAnalyser
+**4. Install ProjectAnalyser**
 
-For development installation with testing and linting tools:
+For development installation with testing and linting dependencies:
 
+```bash
 python -m pip install -e ".[dev]"
+```
 
-For a regular installation without development dependencies:
+For regular installation:
 
+```bash
 python -m pip install .
+```
 
-5. Verify the installation
+**5. Verify the installation**
 
+```bash
 projectanalyser --help
 projectanalyser version
+```
 
-Linux
+### Linux
 
-1. Clone the repository
+**1. Clone the repository**
 
+```bash
 git clone https://github.com/hamada-cool/ProjectAnalyser.git
 cd ProjectAnalyser
+```
 
-2. Create a virtual environment
+**2. Create a virtual environment**
 
+```bash
 python3 -m venv .venv
+```
 
-3. Activate the environment
+**3. Activate the environment**
 
+```bash
 source .venv/bin/activate
+```
 
-4. Install ProjectAnalyser
+**4. Install ProjectAnalyser**
 
-For development installation:
+Development installation:
 
+```bash
 python -m pip install -e ".[dev]"
+```
 
-For a regular installation:
+Regular installation:
 
+```bash
 python -m pip install .
+```
 
-5. Verify the installation
+**5. Verify the installation**
 
+```bash
 projectanalyser --help
 projectanalyser version
+```
 
-Quick Start
+---
 
-Run a complete scan of a project.
+## Quick Start
 
-Windows:
+After installation, run your first analysis.
 
+### Windows
+
+```powershell
 projectanalyser scan C:\path\to\your-project
+```
 
-Linux:
+### Linux
 
+```bash
 projectanalyser scan /path/to/your-project
+```
 
-ProjectAnalyser analyzes the selected project and displays findings in the terminal.
+ProjectAnalyser will analyze the selected project and display findings in the terminal.
+
+### Generate Reports
 
 Generate JSON and HTML reports:
 
+```bash
 projectanalyser scan /path/to/your-project --json report.json --html report.html
+```
 
-Usage
+The reports are generated locally.
 
-Basic Scanning
+---
 
-# Full project scan
+## Usage
+
+### Basic Scanning
+
+Run a complete project scan:
+
+```bash
 projectanalyser scan C:\path\to\project
+```
 
-# Security analysis only
+Run security analysis only:
+
+```bash
 projectanalyser scan C:\path\to\project --security-only
+```
 
-# Code quality analysis only
+Run code quality analysis only:
+
+```bash
 projectanalyser scan C:\path\to\project --quality-only
+```
 
-# Scan selected languages
+Scan selected programming languages:
+
+```bash
 projectanalyser scan C:\path\to\project --language Python,TypeScript
+```
 
-Analyzer Selection
+### Analyzer Selection
 
 Run a specific analyzer:
 
+```bash
 projectanalyser scan C:\path\to\project --analyzer "Secrets Analyzer"
+```
 
+Run the same-file taint analyzer:
+
+```bash
 projectanalyser scan C:\path\to\project --analyzer "Same-file Taint Analyzer"
+```
 
-Rule Filtering
+### Rule Filtering
 
 Disable a specific rule:
 
+```bash
 projectanalyser scan C:\path\to\project --disable-rule SEC-CODE-001
+```
 
 Restrict findings to a specific rule:
 
+```bash
 projectanalyser scan C:\path\to\project --enable-rule LANG-SYN-001
+```
 
-"--enable-rule" restricts findings to the listed rule IDs. "--disable-rule" suppresses the listed rule IDs.
+**Rule filtering behavior:**
 
-Rule filtering currently affects findings after analyzers run; it does not prevent files from being parsed.
+- `--enable-rule` restricts findings to the listed rule IDs.
+- `--disable-rule` suppresses the listed rule IDs.
 
-Excluding Files and Directories
+Rule filtering currently affects findings after analyzers run. It does not prevent files from being parsed.
 
+### Excluding Files and Directories
+
+Exclude generated files:
+
+```bash
 projectanalyser scan C:\path\to\project --exclude "generated/**" --exclude "vendor/"
+```
 
-The "--exclude" option is repeatable and applies only to the current scan. It does not modify project files.
+The `--exclude` option:
 
-Configuration
+- Can be specified multiple times.
+- Applies only to the current scan.
+- Does not modify project files.
 
-ProjectAnalyser automatically discovers ".projectanalyser.json" in the project root.
+---
 
-You can also specify a configuration file:
+## Configuration
 
+ProjectAnalyser automatically discovers `.projectanalyser.json` in the project root.
+
+You can also explicitly specify a configuration file:
+
+```bash
 projectanalyser scan C:\path\to\project --config .projectanalyser.json
+```
 
-Example configuration:
+### Example Configuration
 
+```json
 {
   "rules": {
     "SEC-CODE-001": {
@@ -225,161 +520,340 @@ Example configuration:
     "vendor/"
   ]
 }
+```
 
-Only known rule IDs, supported languages, valid severity values, and relative exclusion patterns are accepted.
+### Configuration Validation
 
-Unknown keys and malformed settings result in an actionable configuration error.
+ProjectAnalyser validates configuration settings.
 
-Dependency Vulnerability Lookup
+Only the following are accepted:
 
-ProjectAnalyser supports offline dependency manifest checks and optional online OSV.dev advisory lookups.
+- Known rule IDs.
+- Supported programming languages.
+- Valid severity values.
+- Relative exclusion patterns.
 
-Enable online lookup explicitly:
+Unknown keys and malformed settings result in actionable configuration errors.
 
+---
+
+## Dependency Vulnerability Lookup
+
+ProjectAnalyser supports offline dependency manifest checks and optional online vulnerability lookups through [OSV.dev](https://osv.dev/).
+
+### Enable Online Lookup
+
+Online lookup is disabled during ordinary scans.
+
+To explicitly enable it:
+
+```bash
 projectanalyser scan C:\path\to\project --osv
+```
 
-When enabled, the OSV analyzer sends package ecosystem, package name, and pinned version coordinates to "api.osv.dev".
+### Supported Dependency Inputs
 
-It does not upload source files or local project paths.
+| Ecosystem  | Supported Files                                      |
+| ---------- | ---------------------------------------------------- |
+| Python     | `requirements*.txt`, `pyproject.toml`, `poetry.lock` |
+| JavaScript | `package.json`, `package-lock.json`                  |
+| Rust       | `Cargo.toml`, `Cargo.lock`                           |
+| Go         | `go.mod`, `go.sum`                                   |
+| Ruby       | `Gemfile.lock`                                       |
+| PHP        | `composer.lock`                                      |
+| Java       | `pom.xml`                                            |
+| .NET       | `packages.lock.json`                                 |
+| Gradle     | `gradle.lockfile`                                    |
 
-Supported dependency inputs include:
+### OSV Lookup Behavior
 
-- "requirements*.txt"
-- "pyproject.toml"
-- "poetry.lock"
-- "package.json"
-- "package-lock.json"
-- "Cargo.toml"
-- "Cargo.lock"
-- "go.mod"
-- "go.sum"
-- "Gemfile.lock"
-- "composer.lock"
-- "pom.xml"
-- "packages.lock.json"
-- "gradle.lockfile"
+When enabled:
 
-Only exact versions are queried. Unsupported formats and unpinned version ranges are not queried.
+- Package ecosystem information is transmitted.
+- Package names are transmitted.
+- Pinned version coordinates are transmitted.
+- Source files are not uploaded.
+- Local project paths are not transmitted.
 
-OSV requests use a 10-second timeout and a bounded in-memory cache. Network or response errors cause the OSV analyzer to fail and the CLI to exit with a non-zero status rather than silently reporting a clean result.
+Only exact versions are queried.
 
-Ordinary scans do not make network requests.
+Unsupported formats and unpinned version ranges are not queried.
 
-Reports
+OSV requests use a 10-second timeout and a bounded in-memory cache.
 
-ProjectAnalyser supports three output formats:
+Network or response errors cause the OSV analyzer to fail and the CLI to exit with a non-zero status rather than silently reporting a clean result.
 
-Format| Description
-Terminal| Displays findings directly in the command line
-JSON| Generates structured machine-readable findings
-HTML| Generates a standalone HTML report
+**Privacy note:** Ordinary scans do not make network requests. Online OSV lookup requires the explicit `--osv` option.
 
-Generate reports using:
+---
 
+## Reports
+
+ProjectAnalyser supports three reporting formats.
+
+| Format   | Description                                     |
+| -------- | ----------------------------------------------- |
+| Terminal | Displays findings directly in the command line  |
+| JSON     | Generates structured, machine-readable findings |
+| HTML     | Generates a standalone HTML report              |
+
+### Generate Reports
+
+```bash
 projectanalyser scan C:\path\to\project --json report.json --html report.html
+```
+
+### Report Contents
 
 Reports include:
 
 - Project metadata.
-- Security and quality findings.
+- Security findings.
+- Code quality findings.
 - Severity and category totals.
 - Redacted evidence.
 - Analyzer execution statuses.
 
-Reports are generated locally and are not uploaded to external services.
+All reports are generated locally and are not uploaded to external services.
 
-Exclusions
+---
 
-Create a ".projectanalyserignore" file in the project root to define files and directories that should be excluded.
+## Exclusions
 
-Comments start with "#", and patterns match normalized relative paths.
+ProjectAnalyser supports `.projectanalyserignore` files.
 
-Default exclusions include:
+Create a `.projectanalyserignore` file in the project root to define files and directories that should be excluded from scanning.
 
-- ".git"
-- Virtual environments.
-- Cache directories.
-- "node_modules"
-- Build directories.
-- Vendor directories.
-- Rust "target" directories.
+### Example
 
-Symlinks are not followed. Oversized and binary files are skipped.
+```text
+# Version control
+.git/
 
-Security and Privacy
+# Dependencies
+node_modules/
+vendor/
 
-ProjectAnalyser is designed to keep source code local.
+# Python environments
+.venv/
+venv/
+
+# Cache directories
+__pycache__/
+.pytest_cache/
+
+# Build directories
+build/
+dist/
+```
+
+### Exclusion Behavior
+
+- Comments start with `#`.
+- Patterns match normalized relative paths.
+- Default exclusions include `.git`, virtual environments, cache directories, `node_modules`, build directories, vendor directories, and Rust `target` directories.
+- Symlinks are not followed.
+- Oversized and binary files are skipped.
+
+---
+
+## Security and Privacy
+
+ProjectAnalyser is designed around local-first source code analysis.
+
+### Privacy Principles
 
 - Source code is analyzed without being executed.
 - Analyzers do not modify project inputs.
 - Ordinary scans make no network requests.
-- OSV lookups require the explicit "--osv" option.
+- OSV lookups require the explicit `--osv` option.
 - OSV requests transmit package coordinates only.
 - Source code and local paths are not uploaded.
 - Secret values are not included in finding evidence.
 - Syntax-error findings identify parser nodes without including source snippets.
+- Reports are generated locally.
 
-File Size Limits
+### Security Considerations
 
-Analysis Type| Maximum File Size
-Tree-sitter parsing| 2 MB
-Python AST parsing| 5 MB
-Secret scanning| 1 MB
+A finding may indicate a potentially dangerous function call without proving that attacker-controlled data can reach it.
 
-A finding may indicate a potentially dangerous call without proving that attacker-controlled data can reach it. Review its confidence and evidence before making security decisions.
+Findings should be reviewed using their severity, confidence, and evidence before making security decisions.
 
-Development
+ProjectAnalyser is intended to assist security reviews, not replace manual security assessment.
 
-Install development dependencies:
+---
 
+## File Size Limits
+
+To manage resource consumption, ProjectAnalyser applies the following file size limits.
+
+| Analysis Type       | Maximum File Size |
+| ------------------- | ----------------: |
+| Tree-sitter parsing |              2 MB |
+| Python AST parsing  |              5 MB |
+| Secret scanning     |              1 MB |
+
+Files exceeding the applicable limits are skipped by the corresponding analysis stage.
+
+---
+
+## Development and Testing
+
+Contributions and improvements are welcome.
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/hamada-cool/ProjectAnalyser.git
+cd ProjectAnalyser
+```
+
+### Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it using the Windows or Linux instructions above.
+
+### Install Development Dependencies
+
+```bash
 python -m pip install -e ".[dev]"
+```
 
-Run the test suite:
+### Run Tests
 
+```bash
 python -m pytest -q
+```
 
-Run Ruff:
+### Run Ruff
 
+```bash
 ruff check src tests
+```
 
-Build the package:
+### Build the Package
 
+```bash
 python -m build
+```
 
-The test suite covers parser-backed valid and invalid syntax for the supported languages, normalized syntax adapters, quality and security rules, report generation, CLI options, exclusions, analyzer failures, offline behavior, supported taint flows, configuration validation, and mocked OSV responses.
+### Test Coverage
 
-GitHub Actions is configured for Windows and Linux with Python 3.10–3.14. Platform and Python-version combinations should be considered verified only after their corresponding CI jobs pass.
+The test suite covers:
 
-Known Limitations
+- Parser-backed valid and invalid syntax for supported languages.
+- Normalized syntax adapters.
+- Code quality rules.
+- Security rules.
+- Report generation.
+- CLI options.
+- Exclusion handling.
+- Analyzer failures.
+- Offline behavior.
+- Supported taint flows.
+- Configuration validation.
+- Mocked OSV responses.
 
-ProjectAnalyser is a static analysis tool with selected checks, not a complete compiler, linter, or enterprise-grade SAST platform.
+### Continuous Integration
+
+GitHub Actions is configured for Windows and Linux with Python 3.10–3.14.
+
+Platform and Python-version combinations should be considered verified only after their corresponding CI jobs pass.
+
+---
+
+## Known Limitations
+
+ProjectAnalyser is a static analysis tool with selected checks. It is not a complete compiler, linter, or enterprise-grade SAST platform.
 
 Current limitations include:
 
-- Tree-sitter provides syntax and structural parsing but does not perform type checking, dependency resolution, or complete compiler semantic analysis.
-- Python, JavaScript, and TypeScript have limited same-file taint analysis.
-- Taint analysis does not comprehensively support return-value flows, indirect calls, aliases, cross-file flows, framework sources, or sanitizers.
-- Other languages have selected AST-visible checks but do not have equivalent taint coverage.
-- Generic security checks use AST-visible call names and interpolated-string indicators; they do not resolve API identities or prove exploitability.
-- Authentication and authorization analysis is not implemented comprehensively.
-- Complete SQL injection, XSS, SSRF, path traversal, command injection, and dependency vulnerability coverage is not provided.
-- Native analyzers such as ESLint, SpotBugs, PHPStan, "go vet", Clang, Roslyn, Clippy, RuboCop, Kotlin compiler analysis, SwiftSyntax, and Dart Analyzer are not invoked.
-- OSV lookup supports only the listed manifest formats and exact pinned versions.
-- OSV availability depends on network access.
-- Findings require human review; no scanner can guarantee detection of every vulnerability.
+1. Tree-sitter provides syntax and structural parsing but does not perform type checking, dependency resolution, or complete compiler semantic analysis.
 
-Author & Maintainer
+2. Python, JavaScript, and TypeScript have limited same-file taint analysis.
 
-Name: Mohamed Ali Ismail Jami
+3. Taint analysis does not comprehensively support return-value flows, indirect calls, aliases, cross-file flows, framework sources, or sanitizers.
 
-Role: Creator & Maintainer of ProjectAnalyser
+4. Other languages have selected AST-visible checks but do not have equivalent taint coverage.
 
-GitHub: "@hamada-cool" (https://github.com/hamada-cool)
+5. Generic security checks use AST-visible call names and interpolated-string indicators. They do not resolve API identities or prove exploitability.
 
-Email: "mohamedali32947@gmail.com" (mailto:mohamedali32947@gmail.com)
+6. Authentication and authorization analysis is not implemented comprehensively.
 
-License
+7. Complete SQL injection, XSS, SSRF, path traversal, command injection, and dependency vulnerability coverage is not provided.
 
-ProjectAnalyser is distributed under the Apache License 2.0.
+8. Native analyzers such as ESLint, SpotBugs, PHPStan, `go vet`, Clang, Roslyn, Clippy, RuboCop, Kotlin compiler analysis, SwiftSyntax, and Dart Analyzer are not invoked.
 
-See the "LICENSE" (LICENSE) file for details.
+9. OSV lookup supports only the listed manifest formats and exact pinned versions.
+
+10. OSV availability depends on network access.
+
+11. Findings require human review. No scanner can guarantee detection of every vulnerability.
+
+---
+
+## Roadmap
+
+The following are potential future improvements, not features currently claimed as implemented.
+
+- [ ] Expand language-specific security rules.
+- [ ] Improve taint analysis capabilities.
+- [ ] Explore cross-file data-flow analysis.
+- [ ] Improve false-positive reduction.
+- [ ] Expand dependency vulnerability coverage.
+- [ ] Add SARIF report support.
+- [ ] Explore GitHub Actions integration.
+- [ ] Introduce baseline scanning for newly introduced findings.
+- [ ] Improve HTML report visualization.
+- [ ] Expand automated testing and platform coverage.
+
+---
+
+## Contributing
+
+Contributions, suggestions, bug reports, and feature requests are welcome.
+
+If you find an issue or have an improvement in mind:
+
+1. Check existing [GitHub Issues](https://github.com/hamada-cool/ProjectAnalyser/issues).
+2. Open an issue describing the problem or proposed feature.
+3. Fork the repository.
+4. Create a branch for your changes.
+5. Implement and test your changes.
+6. Submit a Pull Request.
+
+Please include relevant tests when contributing new analysis rules or modifying existing behavior.
+
+---
+
+## Author and Maintainer
+
+**Mohamed Ali Ismail Jami**
+
+Creator and Maintainer of ProjectAnalyser.
+
+- GitHub: [@hamada-cool](https://github.com/hamada-cool)
+- Email: [mohamedali32947@gmail.com](mailto\:mohamedali32947@gmail.com)
+
+---
+
+## License
+
+ProjectAnalyser is distributed under the **Apache License 2.0**.
+
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+\<p align="center">
+&#x20; \<strong>ProjectAnalyser\</strong>
+&#x20; \<br>
+&#x20; Analyze Smarter. Code Safer.
+&#x20; \<br>\<br>
+&#x20; \<a href="[https://github.com/hamada-cool/ProjectAnalyser](https://github.com/hamada-cool/ProjectAnalyser)">GitHub Repository\</a>
+&#x20; ·
+&#x20; \<a href="[https://github.com/hamada-cool/ProjectAnalyser/issues](https://github.com/hamada-cool/ProjectAnalyser/issues)">Report an Issue\</a>
+\</p>
