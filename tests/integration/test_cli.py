@@ -1,4 +1,5 @@
 import json
+import re
 
 from typer.testing import CliRunner
 
@@ -134,8 +135,16 @@ def test_scan_rejects_conflicting_modes(tmp_path):
 
 
 def test_scan_help_exposes_analysis_controls():
-    result = runner.invoke(app, ["scan", "--help"])
+    result = runner.invoke(app, ["scan", "--help"], color=False)
+
     assert result.exit_code == 0
+
+    output = re.sub(
+        r"\x1b\[[0-?]*[ -/]*[@-~]",
+        "",
+        result.output,
+    )
+
     for option in (
         "--language",
         "--security-only",
@@ -146,8 +155,7 @@ def test_scan_help_exposes_analysis_controls():
         "--config",
         "--osv",
     ):
-        assert option in result.stdout
-
+        assert option in output
 
 def test_scanner_never_executes_project_source(tmp_path):
     marker = tmp_path / "executed.txt"
